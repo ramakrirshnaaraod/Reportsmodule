@@ -1,0 +1,107 @@
+<div class="report-list-container">
+  <mat-toolbar color="primary">
+    <span>Reports</span>
+    <span class="spacer"></span>
+    <button mat-raised-button color="accent" routerLink="/reports/designer">
+      <mat-icon>add</mat-icon>
+      New Report
+    </button>
+  </mat-toolbar>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <div class="filters-row">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search Reports</mat-label>
+        <input matInput [(ngModel)]="searchText" (ngModelChange)="applyFilters()">
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Category</mat-label>
+        <mat-select [(ngModel)]="selectedCategory" (ngModelChange)="applyFilters()">
+          <mat-option value="">All Categories</mat-option>
+          <mat-option *ngFor="let cat of categories" [value]="cat">
+            {{ cat }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Report Type</mat-label>
+        <mat-select [(ngModel)]="selectedType" (ngModelChange)="applyFilters()">
+          <mat-option value="">All Types</mat-option>
+          <mat-option *ngFor="let type of reportTypes" [value]="type">
+            {{ type }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-checkbox [(ngModel)]="showFavoritesOnly" (ngModelChange)="applyFilters()">
+        Favorites Only
+      </mat-checkbox>
+
+      <button mat-button (click)="clearFilters()">
+        <mat-icon>clear</mat-icon>
+        Clear
+      </button>
+    </div>
+  </mat-card>
+
+  <!-- Reports Grid -->
+  <div class="reports-grid" *ngIf="!loading">
+    <mat-card *ngFor="let report of filteredReports" 
+              class="report-card"
+              (click)="viewReport(report.reportId)">
+      
+      <mat-card-header>
+        <div mat-card-avatar class="report-icon">
+          <mat-icon>{{ getReportIcon(report.reportType) }}</mat-icon>
+        </div>
+        <mat-card-title>{{ report.reportName }}</mat-card-title>
+        <mat-card-subtitle>{{ report.categoryName || 'Uncategorized' }}</mat-card-subtitle>
+        
+        <button mat-icon-button 
+                class="favorite-button"
+                [class.is-favorite]="report.isFavorite"
+                (click)="toggleFavorite(report, $event)">
+          <mat-icon>{{ report.isFavorite ? 'star' : 'star_border' }}</mat-icon>
+        </button>
+      </mat-card-header>
+
+      <mat-card-content>
+        <p>{{ report.reportDescription }}</p>
+        
+        <div class="report-meta">
+          <mat-chip-list>
+            <mat-chip color="primary" selected>{{ report.reportType }}</mat-chip>
+          </mat-chip-list>
+          <span class="date">{{ report.createdDate | date:'short' }}</span>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-button color="primary">
+          <mat-icon>visibility</mat-icon>
+          View
+        </button>
+        <button mat-button>
+          <mat-icon>download</mat-icon>
+          Export
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <!-- No Reports Message -->
+  <div *ngIf="!loading && filteredReports.length === 0" class="no-reports">
+    <mat-icon>folder_open</mat-icon>
+    <h2>No reports found</h2>
+    <p>Try adjusting your filters or create a new report</p>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+<div class="pivot-container">
+  <div class="pivot-table-wrapper">
+    <table class="pivot-table">
+      <thead>
+        <tr>
+          <th class="row-header" *ngFor="let field of pivotConfig.rowFields">
+            {{ field }}
+          </th>
+          <th *ngFor="let colHeader of columnHeaders" class="column-header">
+            {{ colHeader }}
+          </th>
+          <th *ngIf="pivotConfig.showRowTotals" class="total-header">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let rowKey of rowHeaders">
+          <td class="row-label">{{ rowKey }}</td>
+          <td *ngFor="let colKey of columnHeaders" class="data-cell">
+            <div *ngFor="let valueField of pivotConfig.valueFields">
+              {{ formatNumber(getCellValue(rowKey, colKey, valueField.field)) }}
+            </div>
+          </td>
+          <td *ngIf="pivotConfig.showRowTotals" class="total-cell">
+            {{ formatNumber(rowTotals.get(rowKey) || 0) }}
+          </td>
+        </tr>
+        <tr *ngIf="pivotConfig.showColumnTotals" class="totals-row">
+          <td class="total-label">Total</td>
+          <td *ngFor="let colKey of columnHeaders" class="total-cell">
+            {{ formatNumber(columnTotals.get(colKey) || 0) }}
+          </td>
+          <td *ngIf="pivotConfig.showGrandTotal" class="grand-total">
+            {{ formatNumber(grandTotal) }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

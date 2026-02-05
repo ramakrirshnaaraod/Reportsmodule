@@ -1,0 +1,150 @@
+<div class="report-viewer-container">
+  <!-- Header -->
+  <mat-toolbar color="primary" class="report-header">
+    <button mat-icon-button routerLink="/reports">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span class="toolbar-title">{{ reportData?.configuration.reportName }}</span>
+    <span class="spacer"></span>
+    
+    <button mat-icon-button (click)="toggleParameterPanel()" matTooltip="Toggle Filters">
+      <mat-icon>filter_list</mat-icon>
+    </button>
+    
+    <button mat-icon-button [matMenuTriggerFor]="exportMenu" matTooltip="Export">
+      <mat-icon>download</mat-icon>
+    </button>
+    <mat-menu #exportMenu="matMenu">
+      <button mat-menu-item (click)="exportReport('pdf')">
+        <mat-icon>picture_as_pdf</mat-icon>
+        <span>Export to PDF</span>
+      </button>
+      <button mat-menu-item (click)="exportReport('excel')">
+        <mat-icon>table_chart</mat-icon>
+        <span>Export to Excel</span>
+      </button>
+      <button mat-menu-item (click)="exportReport('csv')">
+        <mat-icon>description</mat-icon>
+        <span>Export to CSV</span>
+      </button>
+    </mat-menu>
+    
+    <button mat-icon-button (click)="loadReport()" matTooltip="Refresh">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <div class="content-wrapper">
+    <!-- Parameters Panel -->
+    <mat-sidenav-container class="sidenav-container">
+      <mat-sidenav 
+        [opened]="showParameterPanel" 
+        mode="side" 
+        position="start"
+        class="parameter-panel">
+        
+        <div class="panel-header">
+          <h3>Filters</h3>
+        </div>
+
+        <div class="parameters-form">
+          <div *ngFor="let param of parameters" class="parameter-field">
+            
+            <!-- Text Parameter -->
+            <mat-form-field *ngIf="param.parameterType === 'Text'" appearance="outline">
+              <mat-label>{{ param.parameterLabel }}</mat-label>
+              <input matInput 
+                     [(ngModel)]="parameterValues[param.parameterName]"
+                     [required]="param.isRequired">
+            </mat-form-field>
+
+            <!-- Number Parameter -->
+            <mat-form-field *ngIf="param.parameterType === 'Number'" appearance="outline">
+              <mat-label>{{ param.parameterLabel }}</mat-label>
+              <input matInput 
+                     type="number"
+                     [(ngModel)]="parameterValues[param.parameterName]"
+                     [required]="param.isRequired">
+            </mat-form-field>
+
+            <!-- Date Parameter -->
+            <mat-form-field *ngIf="param.parameterType === 'Date'" appearance="outline">
+              <mat-label>{{ param.parameterLabel }}</mat-label>
+              <input matInput 
+                     [matDatepicker]="picker"
+                     [(ngModel)]="parameterValues[param.parameterName]"
+                     [required]="param.isRequired">
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+
+            <!-- Dropdown Parameter -->
+            <mat-form-field *ngIf="param.parameterType === 'Dropdown'" appearance="outline">
+              <mat-label>{{ param.parameterLabel }}</mat-label>
+              <mat-select [(ngModel)]="parameterValues[param.parameterName]"
+                          [required]="param.isRequired">
+                <mat-option *ngFor="let option of param.options" [value]="option.value">
+                  {{ option.label || option.value }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <!-- MultiSelect Parameter -->
+            <mat-form-field *ngIf="param.parameterType === 'MultiSelect'" appearance="outline">
+              <mat-label>{{ param.parameterLabel }}</mat-label>
+              <mat-select [(ngModel)]="parameterValues[param.parameterName]"
+                          multiple
+                          [required]="param.isRequired">
+                <mat-option *ngFor="let option of param.options" [value]="option.value">
+                  {{ option.label || option.value }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+          </div>
+
+          <div class="button-group">
+            <button mat-raised-button color="primary" (click)="applyParameters()">
+              Apply Filters
+            </button>
+            <button mat-stroked-button (click)="resetParameters()">
+              Reset
+            </button>
+          </div>
+        </div>
+      </mat-sidenav>
+
+      <!-- Main Content -->
+      <mat-sidenav-content>
+        <div class="report-content">
+          <div *ngIf="loading" class="loading-spinner">
+            <mat-spinner></mat-spinner>
+          </div>
+
+          <div *ngIf="!loading && reportData">
+            <!-- Table Report -->
+            <app-report-table 
+              *ngIf="reportData.configuration.reportType === 'Table'"
+              [data]="reportData.data"
+              [columns]="reportData.configuration.columns || []">
+            </app-report-table>
+
+            <!-- Chart Report -->
+            <app-report-chart 
+              *ngIf="reportData.configuration.reportType === 'Chart'"
+              [data]="reportData.data"
+              [chartConfig]="reportData.configuration.chartConfig!">
+            </app-report-chart>
+
+            <!-- Pivot Report -->
+            <app-report-pivot 
+              *ngIf="reportData.configuration.reportType === 'Pivot'"
+              [data]="reportData.data"
+              [pivotConfig]="reportData.configuration.pivotConfig!">
+            </app-report-pivot>
+          </div>
+        </div>
+      </mat-sidenav-content>
+    </mat-sidenav-container>
+  </div>
+</div>

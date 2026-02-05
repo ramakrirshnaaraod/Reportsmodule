@@ -1,0 +1,195 @@
+<div class="column-configurator">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Column Configuration</mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div class="configurator-layout">
+        
+        <!-- Left Panel: Column List -->
+        <div class="column-list-panel">
+          <h3>Columns</h3>
+          <div class="column-list"
+               cdkDropList
+               (cdkDropListDropped)="drop($event)">
+            
+            <div *ngFor="let column of workingColumns"
+                 class="column-item"
+                 [class.selected]="column === selectedColumn"
+                 cdkDrag
+                 (click)="selectColumn(column)">
+              
+              <mat-icon cdkDragHandle class="drag-handle">drag_indicator</mat-icon>
+              
+              <mat-checkbox 
+                [(ngModel)]="column.isVisible"
+                (click)="$event.stopPropagation()">
+              </mat-checkbox>
+              
+              <span class="column-name">{{ column.displayName }}</span>
+              
+              <mat-icon *ngIf="column.hasTotal" class="total-icon">calculate</mat-icon>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Column Properties -->
+        <div class="column-properties-panel" *ngIf="selectedColumn">
+          <h3>Properties: {{ selectedColumn.displayName }}</h3>
+          
+          <div class="properties-form">
+            <!-- Basic Properties -->
+            <mat-accordion>
+              <mat-expansion-panel expanded>
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Basic Settings</mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Display Name</mat-label>
+                  <input matInput [(ngModel)]="selectedColumn.displayName">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Data Type</mat-label>
+                  <mat-select [(ngModel)]="selectedColumn.dataType">
+                    <mat-option *ngFor="let type of dataTypes" [value]="type">
+                      {{ type }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Width</mat-label>
+                  <input matInput [(ngModel)]="selectedColumn.width">
+                  <mat-hint>Use 'auto' or specify pixels (e.g., '150px')</mat-hint>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Alignment</mat-label>
+                  <mat-select [(ngModel)]="selectedColumn.alignment">
+                    <mat-option *ngFor="let align of alignments" [value]="align">
+                      {{ align }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Format</mat-label>
+                  <mat-select [(ngModel)]="selectedColumn.format">
+                    <mat-option *ngFor="let fmt of formats" [value]="fmt.value">
+                      {{ fmt.label }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <div class="checkbox-group">
+                  <mat-checkbox [(ngModel)]="selectedColumn.isVisible">Visible</mat-checkbox>
+                  <mat-checkbox [(ngModel)]="selectedColumn.isSortable">Sortable</mat-checkbox>
+                  <mat-checkbox [(ngModel)]="selectedColumn.isFilterable">Filterable</mat-checkbox>
+                </div>
+              </mat-expansion-panel>
+
+              <!-- Font & Style -->
+              <mat-expansion-panel>
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Font & Style</mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Font Family</mat-label>
+                  <mat-select [(ngModel)]="selectedColumn.fontFamily">
+                    <mat-option *ngFor="let font of fontFamilies" [value]="font">
+                      {{ font }}
+                    </mat-option>
+                  </mat-select>
+                  <button mat-icon-button matSuffix (click)="applyToAll('fontFamily')" 
+                          matTooltip="Apply to all columns">
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Font Size</mat-label>
+                  <mat-select [(ngModel)]="selectedColumn.fontSize">
+                    <mat-option *ngFor="let size of fontSizes" [value]="size">
+                      {{ size }}
+                    </mat-option>
+                  </mat-select>
+                  <button mat-icon-button matSuffix (click)="applyToAll('fontSize')" 
+                          matTooltip="Apply to all columns">
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Font Weight</mat-label>
+                  <mat-select [(ngModel)]="selectedColumn.fontWeight">
+                    <mat-option *ngFor="let weight of fontWeights" [value]="weight">
+                      {{ weight }}
+                    </mat-option>
+                  </mat-select>
+                  <button mat-icon-button matSuffix (click)="applyToAll('fontWeight')" 
+                          matTooltip="Apply to all columns">
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </mat-form-field>
+
+                <div class="color-picker-group">
+                  <label>Background Color</label>
+                  <input type="color" [(ngModel)]="selectedColumn.backgroundColor">
+                  <button mat-icon-button (click)="applyToAll('backgroundColor')" 
+                          matTooltip="Apply to all columns">
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </div>
+
+                <div class="color-picker-group">
+                  <label>Text Color</label>
+                  <input type="color" [(ngModel)]="selectedColumn.textColor">
+                  <button mat-icon-button (click)="applyToAll('textColor')" 
+                          matTooltip="Apply to all columns">
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </div>
+              </mat-expansion-panel>
+
+              <!-- Totals -->
+              <mat-expansion-panel>
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Totals</mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <mat-checkbox [(ngModel)]="selectedColumn.hasTotal">
+                  Show Total
+                </mat-checkbox>
+
+                <mat-form-field appearance="outline" *ngIf="selectedColumn.hasTotal">
+                  <mat-label>Total Type</mat-label>
+                  <mat-select [(ngModel)]="selectedColumn.totalType">
+                    <mat-option *ngFor="let type of totalTypes" [value]="type">
+                      {{ type }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </mat-expansion-panel>
+            </mat-accordion>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button mat-raised-button color="primary" (click)="save()">
+        <mat-icon>save</mat-icon>
+        Save Configuration
+      </button>
+      <button mat-stroked-button (click)="resetToDefaults()">
+        <mat-icon>restore</mat-icon>
+        Reset to Defaults
+      </button>
+      <button mat-button (click)="cancel()">Cancel</button>
+    </mat-card-actions>
+  </mat-card>
+</div>

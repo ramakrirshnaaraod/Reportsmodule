@@ -1,0 +1,34 @@
+<div class="report-table-container">
+  <div class="table-toolbar">
+    <button mat-raised-button color="primary" (click)="exportToExcel()">
+      <mat-icon>file_download</mat-icon>
+      Export to Excel
+    </button>
+    <button mat-raised-button color="primary" (click)="exportToCSV()">
+      <mat-icon>file_download</mat-icon>
+      Export to CSV
+    </button>
+  </div>
+
+  <ag-grid-angular
+    style="width: 100%; height: 600px;"
+    class="ag-theme-alpine"
+    [rowData]="data"
+    [columnDefs]="columnDefs"
+    [gridOptions]="gridOptions"
+    (gridReady)="onGridReady($event)">
+  </ag-grid-angular>
+
+  <div class="totals-row" *ngIf="totalRow && Object.keys(totalRow).length > 0">
+    <table class="totals-table">
+      <tr>
+        <td class="total-label"><strong>Totals:</strong></td>
+        <td *ngFor="let col of columns" [ngClass]="'col-' + col.columnName">
+          <span *ngIf="totalRow[col.columnName]">
+            {{ formatValue(totalRow[col.columnName], col.format || '', col.dataType) }}
+          </span>
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,135 @@
+<div class="chart-configurator">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Chart Configuration</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="config-form">
+        
+        <!-- Chart Type -->
+        <mat-form-field appearance="outline">
+          <mat-label>Chart Type</mat-label>
+          <mat-select [(ngModel)]="workingConfig.chartType">
+            <mat-option *ngFor="let type of chartTypes" [value]="type.value">
+              {{ type.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Chart Title -->
+        <mat-form-field appearance="outline">
+          <mat-label>Chart Title</mat-label>
+          <input matInput [(ngModel)]="workingConfig.chartTitle">
+        </mat-form-field>
+
+        <!-- Data Configuration -->
+        <div class="data-config-section">
+          <h3>Data Configuration</h3>
+
+          <mat-form-field appearance="outline">
+            <mat-label>X-Axis Column (Labels)</mat-label>
+            <mat-select [(ngModel)]="workingConfig.xAxisColumn">
+              <mat-option *ngFor="let col of availableColumns" [value]="col">
+                {{ col }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Y-Axis Column (Values)</mat-label>
+            <mat-select [(ngModel)]="workingConfig.yAxisColumn">
+              <mat-option *ngFor="let col of availableColumns" [value]="col">
+                {{ col }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Series Column (Optional)</mat-label>
+            <mat-select [(ngModel)]="workingConfig.seriesColumn">
+              <mat-option [value]="''">None</mat-option>
+              <mat-option *ngFor="let col of availableColumns" [value]="col">
+                {{ col }}
+              </mat-option>
+            </mat-select>
+            <mat-hint>Group data by this column</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <!-- Color Scheme -->
+        <div class="color-scheme-section">
+          <h3>Color Scheme</h3>
+
+          <div class="predefined-schemes">
+            <button *ngFor="let scheme of predefinedColorSchemes"
+                    mat-stroked-button
+                    (click)="applyColorScheme(scheme)">
+              {{ scheme.name }}
+              <div class="color-preview">
+                <span *ngFor="let color of scheme.colors" 
+                      [style.background-color]="color"
+                      class="color-dot"></span>
+              </div>
+            </button>
+          </div>
+
+          <div class="custom-colors">
+            <h4>Custom Colors</h4>
+            <div class="color-list">
+              <div *ngFor="let color of workingConfig.colorScheme; let i = index" 
+                   class="color-item">
+                <input type="color" [(ngModel)]="workingConfig.colorScheme[i]">
+                <span>{{ color }}</span>
+                <button mat-icon-button (click)="removeColor(i)" 
+                        *ngIf="workingConfig.colorScheme.length > 1">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </div>
+            <button mat-stroked-button (click)="addCustomColor()">
+              <mat-icon>add</mat-icon>
+              Add Color
+            </button>
+          </div>
+        </div>
+
+        <!-- Display Options -->
+        <div class="display-options">
+          <h3>Display Options</h3>
+
+          <mat-checkbox [(ngModel)]="workingConfig.showLegend">
+            Show Legend
+          </mat-checkbox>
+
+          <mat-checkbox [(ngModel)]="workingConfig.showDataLabels">
+            Show Data Labels
+          </mat-checkbox>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Height</mat-label>
+            <input matInput [(ngModel)]="workingConfig.height">
+            <mat-hint>e.g., 400px or 50vh</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Width</mat-label>
+            <input matInput [(ngModel)]="workingConfig.width">
+            <mat-hint>e.g., 100% or 800px</mat-hint>
+          </mat-form-field>
+        </div>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button mat-raised-button color="primary" (click)="save()">
+        <mat-icon>save</mat-icon>
+        Save Configuration
+      </button>
+      <button mat-stroked-button color="accent" (click)="preview()">
+        <mat-icon>visibility</mat-icon>
+        Preview
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

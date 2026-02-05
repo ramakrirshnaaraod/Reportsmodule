@@ -1,0 +1,9 @@
+<div class="chart-container" [style.height]="chartConfig?.height || '400px'">
+  <div class="chart-toolbar">
+    <button mat-icon-button (click)="downloadChart()" matTooltip="Download Chart">
+      <mat-icon>download</mat-icon>
+    </button>
+  </div>
+  
+  <canvas #chartCanvas></canvas>
+</div>
